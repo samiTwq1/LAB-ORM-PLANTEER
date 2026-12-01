@@ -26,9 +26,19 @@
       </select>
     </div>
 
+    <div class="filter-field">
+      <label for="country">Native to</label>
+      <select id="country" name="country" class="input">
+        <option value="">All countries</option>
+        {% for c in countries %}
+          <option value="{{ c.id }}" {% if country == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
     <div class="filter-actions">
       <button type="submit" class="btn">Filter</button>
-      {% if category or edible %}
+      {% if category or edible or country %}
         <a href="{% url 'plants:all_plants' %}" class="link-cancel">Clear</a>
       {% endif %}
     </div>

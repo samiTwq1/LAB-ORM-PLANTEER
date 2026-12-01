@@ -1,12 +1,12 @@
 from django.shortcuts import render, redirect
 from django.http import HttpRequest
 from django.core.exceptions import ValidationError
-from .models import Plant, Comment
-
+from .models import Plant, Comment, Country
 
 def all_plants(request: HttpRequest):
     category = request.GET.get("category", "")
     edible = request.GET.get("edible", "")
+    country = request.GET.get("country", "")
 
     plants = Plant.objects.all()
 
@@ -22,6 +22,11 @@ def all_plants(request: HttpRequest):
     else:
         edible = ""
 
+    if country.isdigit():
+        plants = plants.filter(countries__id=country)
+    else:
+        country = ""
+
     plants = plants.order_by("-created_at")
 
     return render(request, "plants/all_plants.html", {
@@ -29,6 +34,8 @@ def all_plants(request: HttpRequest):
         "categories": Plant.Category.choices,
         "category": category,
         "edible": edible,
+        "countries": Country.objects.order_by("name"),
+        "country": country,
     })
 
 
@@ -65,7 +72,16 @@ def save_plant(request: HttpRequest, plant: Plant) -> dict:
         return errors
 
     plant.save()
+    plant.countries.set(request.POST.getlist("countries"))
     return {}
+
+
+def selected_country_ids(request: HttpRequest, plant: Plant) -> list:
+    if request.method == "POST":
+        return [int(i) for i in request.POST.getlist("countries") if i.isdigit()]
+    if plant.id:
+        return list(plant.countries.values_list("id", flat=True))
+    return []
 
 
 def add_plant(request: HttpRequest):
@@ -81,6 +97,8 @@ def add_plant(request: HttpRequest):
         "plant": plant,
         "errors": errors,
         "categories": Plant.Category.choices,
+        "countries": Country.objects.order_by("name"),
+        "selected_countries": selected_country_ids(request, plant),
     })
 
 
@@ -97,6 +115,8 @@ def update_plant(request: HttpRequest, plant_id: int):
         "plant": plant,
         "errors": errors,
         "categories": Plant.Category.choices,
+        "countries": Country.objects.order_by("name"),
+        "selected_countries": selected_country_ids(request, plant),
     })
 
 
@@ -147,4 +167,14 @@ def search(request: HttpRequest):
         "category": category,
         "categories": Plant.Category.choices,
         "searched": searched,
+    })
+
+
+def country_plants(request: HttpRequest, country_id: int):
+    country = Country.objects.get(id=country_id)
+    plants = country.plants.all().order_by("-created_at")
+
+    return render(request, "plants/country_plants.html", {
+        "country": country,
+        "plants": plants,
     })

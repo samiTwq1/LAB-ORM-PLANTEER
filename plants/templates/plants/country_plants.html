@@ -1,0 +1,33 @@
+{% extends "main/base.html" %}
+
+{% block title %}Planteer | Plants of {{ country.name }}{% endblock %}
+
+{% block content %}
+<section class="container page">
+  <a href="{% url 'plants:all_plants' %}" class="back-link">
+    <i class="ti ti-arrow-left" aria-hidden="true"></i> All plants
+  </a>
+
+  <div class="country-head">
+    <img src="{{ country.flag.url }}" alt="Flag of {{ country.name }}" class="country-head-flag">
+    <div>
+      <h1 class="page-title">Plants of {{ country.name }}</h1>
+      <p class="result-count">{{ plants|length }} native plant{{ plants|length|pluralize }}</p>
+    </div>
+  </div>
+
+  {% if plants %}
+    <div class="plant-grid">
+      {% for plant in plants %}
+        {% include "plants/_plant_card.html" %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty">
+      <p class="empty-title">No plants from {{ country.name }} yet</p>
+      <p>Add a plant and pick {{ country.name }} as one of its countries.</p>
+      <a href="{% url 'plants:add_plant' %}" class="btn">Add a plant</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

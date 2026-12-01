@@ -66,6 +66,25 @@
       </div>
     </fieldset>
 
+    <fieldset class="field">
+      <legend>Native to</legend>
+      {% if countries %}
+        <div class="choice-group country-group">
+          {% for country in countries %}
+            <label class="choice">
+              <input type="checkbox" name="countries" value="{{ country.id }}"
+                     {% if country.id in selected_countries %}checked{% endif %}>
+              <img src="{{ country.flag.url }}" alt="" class="choice-flag">
+              <span>{{ country.name }}</span>
+            </label>
+          {% endfor %}
+        </div>
+        <p class="field-hint">Pick every country this plant is native to.</p>
+      {% else %}
+        <p class="field-hint">No countries yet. Add them from the admin page first.</p>
+      {% endif %}
+    </fieldset>
+
     <div class="field {% if errors.image %}has-error{% endif %}">
       <label for="image">Image</label>
       <div class="upload">

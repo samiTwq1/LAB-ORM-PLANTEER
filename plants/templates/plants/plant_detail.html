@@ -57,6 +57,19 @@
           <dt>Used For</dt>
           <dd>{{ plant.used_for|linebreaksbr }}</dd>
         </div>
+        <div class="plant-fact">
+          <dt>Native To</dt>
+          <dd>
+            {% for country in plant.countries.all %}
+              <a href="{% url 'plants:country_plants' country.id %}" class="country-chip">
+                <img src="{{ country.flag.url }}" alt="" class="country-chip-flag">
+                {{ country.name }}
+              </a>
+            {% empty %}
+              <span class="text-muted">Not set yet</span>
+            {% endfor %}
+          </dd>
+        </div>
       </dl>
     </div>
   </div>

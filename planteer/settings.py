@@ -158,7 +158,7 @@ USE_CLOUD_STORAGE = bool(os.environ.get("AWS_STORAGE_BUCKET_NAME"))
 STORAGES = {
     # uploaded files: ImageField / FileField
     "default": {
-        "BACKEND": "storages.backends.s3.S3Storage" if USE_CLOUD_STORAGE
+        "BACKEND": "planteer.storage.MediaStorage" if USE_CLOUD_STORAGE
         else "django.core.files.storage.FileSystemStorage",
     },
     # CSS / images of the design: WhiteNoise serves them, compressed

@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -20,12 +21,21 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-(ned$00smqh1)j9u8am&th+(m0#ib7u^3c@8e7tfh08)&7!2l^'
+# On the live server these come from the host's variables (Railway > Variables). On your computer the defaults work.
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", 'django-insecure-(ned$00smqh1)j9u8am&th+(m0#ib7u^3c@8e7tfh08)&7!2l^')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() in ("true", "1", "yes")
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+CSRF_TRUSTED_ORIGINS = []
+# Railway gives the site's address in RAILWAY_PUBLIC_DOMAIN (Render: RENDER_EXTERNAL_HOSTNAME)
+for host in (os.environ.get("RAILWAY_PUBLIC_DOMAIN", ""), os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")):
+    if host:
+        ALLOWED_HOSTS.append(host)
+        CSRF_TRUSTED_ORIGINS.append(f"https://{host}")
+# The host's proxy uses https with the visitor: this tells Django the request was https
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 
 # Application definition
@@ -43,6 +53,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # serves the CSS and images on the live server
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -117,6 +128,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / "staticfiles"  # python manage.py collectstatic copies the static files here (live server)
 
 
 # Email

@@ -5,6 +5,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Planteer{% endblock %}</title>
+  <meta name="description" content="{% block description %}Planteer is a plant database for plant lovers: discover trees, fruits and vegetables from around the world.{% endblock %}">
+
+  <!-- link preview when the link is shared (WhatsApp, X, LinkedIn, Discord...) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Planteer">
+  <meta property="og:title" content="{% block og_title %}Planteer | Plant Database For Plants Lovers{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Discover trees, fruits and vegetables from around the world.{% endblock %}">
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'main/images/og-image.jpg' %}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Planteer: a young plant growing from the soil">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{% block twitter_title %}Planteer | Plant Database For Plants Lovers{% endblock %}">
+  <meta name="twitter:description" content="Discover trees, fruits and vegetables from around the world.">
+  <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'main/images/og-image.jpg' %}">
+
+  <!-- tab icon (.ico 16/32/48 px) and the icon when the page is saved on a phone's home screen (180x180 px) -->
+  <link rel="icon" href="{% static 'main/images/favicon.ico' %}" sizes="any">
+  <link rel="icon" href="{% static 'main/images/favicon-32.png' %}" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="{% static 'main/images/apple-touch-icon.png' %}">
+  <meta name="theme-color" content="#2D4A26">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

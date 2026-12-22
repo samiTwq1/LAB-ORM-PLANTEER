@@ -1,6 +1,10 @@
 {% extends "main/base.html" %}
 
 {% block title %}Planteer | {{ plant.name }}{% endblock %}
+{% block description %}{{ plant.about|truncatechars:155 }}{% endblock %}
+{% block og_title %}{{ plant.name }} | Planteer{% endblock %}
+{% block og_description %}{{ plant.about|truncatechars:155 }}{% endblock %}
+{% block twitter_title %}{{ plant.name }} | Planteer{% endblock %}
 
 {% block content %}
 <section class="container page">

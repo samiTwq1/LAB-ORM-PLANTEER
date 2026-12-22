@@ -24,6 +24,11 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("main.urls")),
     path("plants/", include("plants.urls")),
-    # the plant images and flags (uploaded files): Django serves them itself, also on the live server
-    re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
 ]
+
+# Without cloud storage (your computer), Django serves the media folder itself.
+# With cloud storage, the image links point straight to the bucket.
+if not settings.USE_CLOUD_STORAGE:
+    urlpatterns += [
+        re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
+    ]

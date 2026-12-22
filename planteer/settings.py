@@ -25,7 +25,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", 'django-insecure-(ned$00smqh1)j9u8am&th+(m0#ib7u^3c@8e7tfh08)&7!2l^')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() in ("true", "1", "yes")
+# DEBUG is False by default. Only on your computer, to see the yellow error pages: set DJANGO_DEBUG=True
+DEBUG = os.environ.get("DJANGO_DEBUG", "False").lower() in ("true", "1", "yes")
 
 ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 CSRF_TRUSTED_ORIGINS = []
@@ -129,6 +130,7 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / "staticfiles"  # python manage.py collectstatic copies the static files here (live server)
+WHITENOISE_USE_FINDERS = True  # WhiteNoise also finds the static files without collectstatic (runserver on your computer)
 
 
 # Email
@@ -141,5 +143,43 @@ MAILERS = {
 }
 
 
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"  # same id type as the existing migrations
+
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+
+# Storage (django-storages)
+# Uploaded files (plant images, flags) go to a cloud bucket (Supabase Storage, AWS S3, Cloudflare R2, ...),
+# so they are not lost when the server is rebuilt.
+# Without AWS_STORAGE_BUCKET_NAME (your computer) they are saved in the media folder as before.
+USE_CLOUD_STORAGE = bool(os.environ.get("AWS_STORAGE_BUCKET_NAME"))
+
+STORAGES = {
+    # uploaded files: ImageField / FileField
+    "default": {
+        "BACKEND": "storages.backends.s3.S3Storage" if USE_CLOUD_STORAGE
+        else "django.core.files.storage.FileSystemStorage",
+    },
+    # CSS / images of the design: WhiteNoise serves them, compressed
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
+
+if USE_CLOUD_STORAGE:
+    AWS_ACCESS_KEY_ID = os.environ.get("AWS_ACCESS_KEY_ID")
+    AWS_SECRET_ACCESS_KEY = os.environ.get("AWS_SECRET_ACCESS_KEY")
+    AWS_STORAGE_BUCKET_NAME = os.environ.get("AWS_STORAGE_BUCKET_NAME")
+    AWS_S3_REGION_NAME = os.environ.get("AWS_S3_REGION_NAME") or None
+    AWS_S3_ENDPOINT_URL = os.environ.get("AWS_S3_ENDPOINT_URL") or None  # empty for AWS S3
+    AWS_S3_ADDRESSING_STYLE = "path" if AWS_S3_ENDPOINT_URL else None   # Supabase / R2 need path style
+    AWS_S3_SIGNATURE_VERSION = "s3v4"
+    AWS_DEFAULT_ACL = None            # the bucket stays private
+    AWS_QUERYSTRING_AUTH = True       # each image link is signed, so it opens even from a private bucket
+    AWS_QUERYSTRING_EXPIRE = 3600     # a signed link works for one hour (a new one is made on every page load)
+    AWS_S3_FILE_OVERWRITE = False     # two images with the same name do not replace each other
+    AWS_S3_OBJECT_PARAMETERS = {"CacheControl": "max-age=86400"}
+    # S3-compatible services (Supabase, R2) do not all accept the newest upload checksums of boto3
+    os.environ.setdefault("AWS_REQUEST_CHECKSUM_CALCULATION", "when_required")
+    os.environ.setdefault("AWS_RESPONSE_CHECKSUM_VALIDATION", "when_required")
